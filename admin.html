@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم المدير - أبو حسني</title>
+    <link rel="icon" href="images/login.png" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css"> <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="admin-container container py-4">
+        <div class="header-section d-flex justify-content-between align-items-center mb-4">
+            <h2 class="mb-0"><i class="fas fa-chart-pie me-2"></i> لوحة تحكم المدير</h2>
+            <div class="d-flex align-items-center">
+                <p class="text-muted mb-0 me-3 text-primary "><strong id="adminName" class="text-primary">Admin</strong></p>
+                <button id="logoutBtn" class="btn btn-danger btn-sm"><i class="fas fa-sign-out-alt me-2"></i> تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center text-center">
+            <div class="col-md-3">
+                <div class="admin-card p-3">
+                    <i class="fas fa-clipboard-list card-icon text-warning"></i>
+                    <h5>دفتر الطلبات</h5>
+                    <p>عرض الطلبات ومتابعة حالتها.</p>
+                    <button id="ordersViewBtn" class="btn btn-orders btn-action-admin w-100">
+                        <i class="fas fa-external-link-alt me-2"></i> عرض لوحة العمل
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="admin-card p-3">
+                    <i class="fas fa-money-bill-wave card-icon text-success"></i>
+                    <h5>التقارير المالية</h5>
+                    <p>متابعة المبالغ المدفوعة والمتبقية.</p>
+                    <button id="financialReportBtn" class="btn btn-success btn-action-admin w-100">
+                        <i class="fas fa-file-invoice me-2"></i> تقارير الأرباح
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="admin-card p-3">
+                    <i class="fas fa-print card-icon text-info"></i>
+                    <h5>تقارير الطباعة</h5>
+                    <p>إحصائيات الطباعة خلال فترة محددة.</p>
+                    <button id="printReportBtn" class="btn btn-info btn-action-admin w-100">
+                        <i class="fas fa-chart-bar me-2"></i> إحصائيات الطباعة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center text-center mt-4">
+            <div class="col-md-4">
+                <div class="admin-card p-3">
+                    <i class="fas fa-file-export card-icon text-secondary"></i>
+                    <h5>تصدير البيانات</h5>
+                    <p>تنزيل قاعدة البيانات بصيغة JSON أو Excel.</p>
+                    <button id="exportDataBtn" class="btn btn-export btn-action-admin w-100">
+                        <i class="fas fa-file-download me-2"></i> تصدير البيانات
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="admin-card p-3">
+                    <i class="fas fa-skull-crossbones card-icon text-danger"></i>
+                    <h5>حذف جميع البيانات</h5>
+                    <p>مسح كامل للطلبات والسجلات من النظام.</p>
+                    <button id="clearAllDataBtn" class="btn btn-clear btn-action-admin w-100">
+                        <i class="fas fa-eraser me-2"></i> حذف كل السجلات
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="financialReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content p-3">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-file-invoice me-2"></i> التقارير المالية</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row mb-3 text-center">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">تاريخ البداية</label>
+                            <input id="startDate" type="date" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">تاريخ النهاية</label>
+                            <input id="endDate" type="date" class="form-control">
+                        </div>
+                    </div>
+
+                    <button id="generateReportBtn" class="btn btn-primary w-100 mb-4">عرض التقرير</button>
+
+                    <div id="reportResult" class="text-center d-none">
+                        <h5 class="mb-3">نتائج الفترة المحددة</h5>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light">
+                                    <h6>دخل الكاش</h6>
+                                    <p id="cashIncome" class="fw-bold text-success">0</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light">
+                                    <h6>دخل التطبيق</h6>
+                                    <p id="appIncome" class="fw-bold text-primary">0</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light">
+                                    <h6>دخل المحفظة</h6>
+                                    <p id="walletIncome" class="fw-bold text-info">0</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light">
+                                    <h6>الديون</h6>
+                                    <p id="debtTotal" class="fw-bold text-danger">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        
+    </div>
+        <footer><div class="container"><div class="footer-content">
+        <div class="footer-links">
+        <a href="https://wa.me/972592630885" target="_blank"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.facebook.com/bra.sh.t.172734" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://t.me/abu_obay_shaat" target="_blank"><i class="fab fa-telegram-plane"></i></a>
+        <a href="https://www.instagram.com/baraa_shaat_2002/" target="_blank"><i class="fab fa-instagram"></i></a></div>
+        <div class="copyrights">
+        <p class="mb-1">© 2025 جميع الحقوق محفوظة | <strong>أبو حسني لخدمات الطباعة</strong></p>
+        <p class="mb-0">تم التطوير بواسطة <a href="mailto:Baraashaat144@gmail.com">Baraa Mustafa Shaat</a></p>
+        </div></div></div></footer>
+        
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="admin.js" defer></script> 
+</body>
+</html>

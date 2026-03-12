@@ -1,0 +1,117 @@
+
+:root {
+    --primary: #0d6efd;
+    --secondary: #6c757d;
+    --accent-dark: #2c3e50;
+    --bg-light: #f7f9fc;
+}
+
+body {
+    background-color: var(--bg-light);
+    font-family: 'Cairo', sans-serif;
+}
+.admin-container {
+    max-width: 1000px;
+    margin: 50px auto;
+    padding: 40px;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-top: 5px solid var(--accent-dark);
+}
+.header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed #ced4da;
+}
+h2 {
+    color: var(--accent-dark);
+    font-weight: 800;
+}
+/* --- بطاقات المهام الجديدة --- */
+.admin-card {
+    background-color: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 15px;
+    padding: 25px;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-align: center;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.admin-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+}
+.card-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: var(--primary);
+}
+.admin-card h5 {
+    font-weight: 700;
+    color: var(--accent-dark);
+}
+.admin-card p {
+    color: var(--secondary);
+    font-size: 0.9rem;
+    flex-grow: 1;
+}
+.btn-action-admin {
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+/* ألوان مخصصة للمهام */
+.btn-orders { background-color: #ffc107; border-color: #ffc107; color: #343a40; }
+.btn-orders:hover { background-color: #e0a800; }
+.btn-data-management { background-color: #0d6efd; border-color: #0d6efd; color: white; }
+.btn-data-management:hover { background-color: #0b5ed7; }
+.btn-export { background-color: #17a2b8; border-color: #17a2b8; color: white; }
+.btn-export:hover { background-color: #138496; }
+.btn-clear { background-color: #dc3545; border-color: #dc3545; color: white; }
+.btn-clear:hover { background-color: #c82333; }
+.btn-users { background-color: #6f42c1; border-color: #6f42c1; color: white; }
+.btn-users:hover { background-color: #5d34a4; }
+
+  footer {
+    background: #1a1a1a;
+    color: #b0b0b0;
+    padding: 20px 0;
+    margin-top: auto;
+    border-top: 4px solid #0d6efd;
+    text-align: center;
+  }
+  .footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  .footer-links {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .footer-links a {
+    color: #fff;
+    font-size: 20px;
+    transition: transform 0.3s, color 0.3s;
+    background: rgba(255,255,255,0.1);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    text-decoration: none;
+  }
+  .footer-links a:hover { transform: translateY(-5px); background: #0d6efd; color: white; }
+  .copyrights { font-size: 0.9rem; opacity: 0.8; }
+  .copyrights a { color: #0d6efd; text-decoration: none; font-weight: bold; }

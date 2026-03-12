@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>أبو حسني لخدمات الطباعة - نسخة محسنة</title>
+        <link rel="icon" href="images/print.png" />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <style>
+        #popupSubjectsContainer{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:10px;background:#f8f9fa;border:1px solid #ddd;border-radius:6px}
+        </style>
+    </head>
+
+    <body>
+        <div class="content">
+        <div class="container-fluid">
+        <div class="main-card">
+        <div class="d-flex align-items-center gap-3 mb-4 border-bottom pb-3">
+        <img src="images/print.png" class="profile-photo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
+        <div>
+        <h2 class="mb-0">دفتر الطلبات</h2>
+        <small class="text-muted">أبو حسني لخدمات الطباعة</small>
+        </div></div>
+        <div class="toolbar-container">
+        <div class="search-box input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+        <input id="searchInput" type="search" class="form-control border-start-0" placeholder="ابحث باسم العميل، رقم الهاتف، أو التفاصيل..." oninput="debouncedRender()">
+        </div>
+        <div class="filter-box">
+        <select id="statusFilter" class="form-select" onchange="renderTable()">
+        <option value="all">⭐ عرض كافة الحالات</option>
+        <option value="لم يتم الطباعة">⚫ لم يتم الطباعة (جديد)</option>
+        <option value="تمت الطباعة ولم يتم الاستلام">🟡 جاهز (بانتظار الاستلام)</option>
+        <option value="تمت الطباعة وتم الاستلام">🟢 تم التسليم (مغلق)</option>
+        <option value="تمت الطباعة وتم التصرف فيه">🔴 تم التصرف فيه (مالي)</option>
+        </select></div>
+        <div class="action-buttons">
+        <button class="btn-custom btn-new" onclick="openModalForNew()"><i class="fas fa-plus-circle ms-1"></i> طلب جديد</button>
+        <button class="btn-custom btn-last" onclick="openLastOrder()"><i class="fas fa-history ms-1"></i> آخر طلب</button>
+        <button class="btn btn-warning text-white d-none" id="adminDashboardBtn" onclick="openAdminDashboard()"><i class="fas fa-chart-line ms-1"></i> لوحة تحكم المدير</button>
+        <button class="btn-custom btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt ms-1"></i> خروج</button>
+        </div></div>
+        <div class="table-responsive">
+        <table class="table table-bordered align-middle text-center"><thead><tr>
+        <th>#</th><th>التاريخ</th><th>العميل</th><th>الجوال</th><th> تفاصيل الطلب</th><th>آلية الدفع</th><th>الإجمالي</th><th>الخصم</th><th>المدفوع</th><th>الباقي</th><th>الحالة والموظف</th><th>آخر تحديث</th><th>تحكم</th></tr></thead>
+        <tbody id="tableBody"></tbody></table>
+        <div id="noDataMsg" class="text-center text-muted mt-5 py-4" style="display:none;">
+        <i class="fas fa-inbox fa-3x mb-3 text-secondary opacity-25"></i><p>لا توجد طلبات مطابقة للبحث.</p></div></div></div></div></div>
+        
+        <div class="modal fade" id="orderModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-xl modal-dialog-centered"><div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title fw-bold" id="modalTitle">إدخال طلب جديد</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body"><form id="orderForm"><input type="hidden" id="editIndex">
+        <div class="row g-3">
+        <div class="col-md-5 form-section"><div class="form-section-title"><i class="fas fa-user-circle"></i> بيانات العميل والطلب</div>
+        <div class="row g-2">
+        <div class="col-6"><label class="form-label">اسم العميل</label><input type="text" class="form-control" id="customerName" required pattern="[A-Za-z؀-ۿ ]+"></div>
+        <div class="col-6"><label class="form-label">رقم الجوال</label><input type="tel" class="form-control" id="phone" pattern="[0-9]{10}" maxlength="10"></div>
+        <div class="col-12 mt-2"><button type="button" class="btn btn-primary w-100" id="openDetailsPopup">توليد التفاصيل</button></div>
+        <div class="col-12 mb-3 mt-2"><label class="form-label fw-bold">تفاصيل الطلب</label><textarea id="orderDetails" class="form-control" rows="4" readonly></textarea></div>
+        </div></div>
+        <div class="col-md-7"><div class="row g-2">
+        <div class="col-12 form-section"><div class="form-section-title"><i class="fas fa-calculator"></i> قيمة الطلب والدفع</div>
+        <div class="row gy-2 gx-3 align-items-end">
+        <div class="col-md-2"><label class="form-label text-primary">الإجمالي</label><input type="number" class="form-control" id="totalPrice" readonly></div>
+        <div class="col-md-2"><label class="form-label text-success">المدفوع</label><input type="number" class="form-control" id="paidAmount"></div>
+        <div class="col-md-2"><label class="form-label text-danger">الخصم</label><input type="number" class="form-control" id="discount"></div>
+        <div class="col-md-3"><label class="form-label">آلية الدفع</label><select class="form-select" id="paymentMethod" onchange="toggleAccountDetails()">
+        <option value="كاش">كاش</option><option value="بنك">بنك فلسطين</option><option value="محفظة">محفظة بال بي</option><option value="آجل (دين)">آجل (دين)</option></select></div>
+        <div class="col-md-3"><label class="form-label">تاريخ الطلب</label><input type="date" class="form-control" id="orderDate"></div>
+        </div></div>
+        <div class="col-12 account-details" id="accountDetailsDiv">
+        <div class="form-section-title" style="border:none;margin-bottom:5px;"><i class="fas fa-info-circle"></i> بيانات حساب التحويل</div>
+        <div class="row g-2">
+        <div class="col-md-6"><label class="form-label">اسم صاحب الحساب</label><input type="text" class="form-control" id="accountName"></div>
+        <div class="col-md-6"><label class="form-label">رقم جوال الحساب</label><input type="tel" class="form-control" id="accountPhone" maxlength="10"></div>
+        </div></div>
+        <div class="col-12 form-section"><div class="form-section-title"><i class="fas fa-tags"></i> الحالة والمسؤول</div>
+        <div class="row g-2">
+        <div class="col-md-6"><label class="form-label fw-bold text-danger">الموظف المسؤول</label><input type="text" class="form-control bg-light" id="employee" readonly></div>
+        <div class="col-md-6"><label class="form-label">حالة الطلب الحالية</label><select class="form-select" id="status">
+        <option value="لم يتم الطباعة">لم يتم الطباعة</option>
+        <option value="تمت الطباعة ولم يتم الاستلام">تمت الطباعة ولم يتم الاستلام</option>
+        <option value="تمت الطباعة وتم الاستلام">تمت الطباعة وتم الاستلام</option>
+        <option value="تمت الطباعة وتم التصرف فيه">تمت الطباعة وتم التصرف فيه</option>
+        </select></div></div></div></div></div></div></form></div>
+        <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="fas fa-times me-1"></i> إلغاء</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveData()"><i class="fas fa-save me-1"></i> حفظ التغييرات</button>
+        </div></div></div></div>
+
+        <div class="modal fade" id="detailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">🛠️ باني تفاصيل الطلب</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body pb-0">
+
+                <div class="row g-3 align-items-end mb-3 border p-3 rounded">
+
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold text-muted">النوع</label>
+                        <select id="popupOrderType" class="form-select form-select-sm" required>
+                            <option value="" selected>- اختر -</option>
+                            <option value="حكومة">رزم حكومة</option>
+                            <option value="وكالة">رزم وكالة</option>
+                            <option value="أخرى">ملفات أخرى</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4" id="popupGradeDiv">
+                        <label class="form-label small fw-bold text-muted">الصف</label>
+                        <select id="popupGrade" class="form-select form-select-sm">
+                            <option value="" selected>- اختر الصف -</option>
+                            <option value="الأول">الأول</option>
+                            <option value="الثاني">الثاني</option>
+                            <option value="الثالث">الثالث</option>
+                            <option value="الرابع">الرابع</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4" id="popupBranchDiv" style="display:none;">
+                        <label class="form-label small fw-bold text-muted">الفرع</label>
+                        <select id="popupBranch" class="form-select form-select-sm">
+                            <option value="علمي">علمي</option>
+                            <option value="أدبي">أدبي</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4" id="popupAgencySemesterDiv" style="display:none;">
+                        <label class="form-label small fw-bold text-muted">الفصل</label>
+                        <select id="popupAgencySemester" class="form-select form-select-sm">
+                                <option value="فصل أول">فصل أول</option>
+                                <option value="فصل ثاني">فصل ثاني</option>
+                                <option value="فصلين">فصلين</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 mt-3" id="popupOtherDetailsDiv" style="display: none;">
+                       <div class="row g-2 p-2 bg-light border rounded">
+                           <div class="col-md-4">
+                               <label class="form-label small fw-bold text-muted">سعر الورقة (شيكل)</label>
+                               <input type="number" id="popupOtherPricePerSheet" class="form-control form-control-sm" min="0" step="0.1" placeholder="مثلاً: 0.2">
+                           </div>
+                           <div class="col-md-4">
+                               <label class="form-label small fw-bold text-muted">إجمالي الورقات</label>
+                               <input type="number" id="popupOtherPages" class="form-control form-control-sm" min="1" value="1">
+                           </div>
+                           <div class="col-md-4">
+                               <label class="form-label small fw-bold text-muted">عدد الملفات</label>
+                               <input type="number" id="popupOtherFilesCount" class="form-control form-control-sm" min="1" value="1">
+                           </div>
+                       </div>
+                    </div>
+                    <div class="col-12" id="popupSubjectsDiv" style="display:none;">
+                        <label class="form-label small fw-bold text-muted mb-1">المواد المطلوبة</label>
+                        <div id="popupSubjectsContainer"></div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label class="form-label small fw-bold text-muted">ملاحظات البند</label>
+                        <input type="text" id="popupNotes" class="form-control form-control-sm"  style="height: 30px;" placeholder="اي ملاحظات اضافية">
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-center">
+                        <div class="form-check pt-3">
+                            <input class="form-check-input" type="checkbox" id="popupEnvelope">
+                            <label class="form-check-label small fw-bold text-muted">مغلف؟</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-success btn-sm w-100 fw-bold mt-3" id="addItemBtn">
+                            <i class="fas fa-plus"></i> إضافة
+                        </button>
+                    </div>
+
+                </div>
+
+                <h6 class="mt-4 mb-2"><i class="fas fa-list-alt me-1"></i> قائمة البنود المضافة حالياً</h6>
+                <div class="table-responsive" style="min-height:100px;max-width:850px; overflow-y:auto;">
+                    <table class="table table-sm table-bordered align-middle text-center mb-0">
+                        <thead class="table-primary sticky-top">
+                            <tr>
+                                <th>النوع</th>
+                                <th>التفاصيل</th>
+                                <th>ملاحظات</th>
+                                <th style="width:50px;">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i> إغلاق
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="applyDetailsBtn">
+                    <i class="fas fa-check me-1"></i> تطبيق التفاصيل
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+        <div class="modal fade" id="historyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header bg-light"><h5 class="modal-title">سجل التعديلات</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body" id="historyBody"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button></div></div></div></div>
+        <footer><div class="container"><div class="footer-content">
+        <div class="footer-links">
+        <a href="https://wa.me/972592630885" target="_blank"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.facebook.com/bra.sh.t.172734" target="_blank"><i class="fab fa-facebook-f"></i></a>
+        <a href="https://t.me/abu_obay_shaat" target="_blank"><i class="fab fa-telegram-plane"></i></a>
+        <a href="https://www.instagram.com/baraa_shaat_2002/" target="_blank"><i class="fab fa-instagram"></i></a></div>
+        <div class="copyrights">
+        <p class="mb-1">© 2025 جميع الحقوق محفوظة | <strong>أبو حسني لخدمات الطباعة</strong></p>
+        <p class="mb-0">تم التطوير بواسطة <a href="mailto:Baraashaat144@gmail.com">Baraa Mustafa Shaat</a></p>
+        </div></div></div></footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="baraa.js"></script>
+        <script src="data.js"></script> 
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                const orderTypeSelect = document.getElementById('popupOrderType');
+                const otherDetailsDiv = document.getElementById('popupOtherDetailsDiv');
+                const gradeDiv = document.getElementById('popupGradeDiv');
+                const branchDiv = document.getElementById('popupBranchDiv');
+                const semesterDiv = document.getElementById('popupAgencySemesterDiv');
+                const subjectsDiv = document.getElementById('popupSubjectsDiv');
+                const adminBtn = document.getElementById('adminDashboardBtn');
+                const loggedInUser = localStorage.getItem('loggedInUser');
+                
+                if (adminBtn && loggedInUser === 'admin') {
+                    adminBtn.classList.remove('d-none');
+                }
+
+                if(orderTypeSelect) {
+                    orderTypeSelect.addEventListener('change', function() {
+                        if (this.value === 'أخرى') {
+                            otherDetailsDiv.style.display = 'block';
+                            if(gradeDiv) gradeDiv.style.display = 'none';
+                            if(branchDiv) branchDiv.style.display = 'none';
+                            if(semesterDiv) semesterDiv.style.display = 'none';
+                            if(subjectsDiv) subjectsDiv.style.display = 'none';
+                        } else if(this.value === 'حكومة' || this.value === 'وكالة'){
+                            otherDetailsDiv.style.display = 'none';
+                            if(gradeDiv) gradeDiv.style.display = 'block';
+                            if(subjectsDiv) subjectsDiv.style.display = 'block';
+                        } else {
+                            otherDetailsDiv.style.display = 'none';
+                            if(gradeDiv) gradeDiv.style.display = 'none';
+                            if(branchDiv) branchDiv.style.display = 'none';
+                            if(semesterDiv) semesterDiv.style.display = 'none';
+                            if(subjectsDiv) subjectsDiv.style.display = 'none';
+                        }
+                    });
+                }
+            });
+            
+            function openAdminDashboard(){
+                const loggedInUser = localStorage.getItem('loggedInUser');
+                if (loggedInUser === 'admin') {
+                    window.location.href = 'admin.html'; 
+                } else {
+                    Swal.fire('غير مصرح', 'ليس لديك صلاحية الوصول لهذه اللوحة.', 'error');
+                }
+            }
+        </script>
+    </body>
+</html>
